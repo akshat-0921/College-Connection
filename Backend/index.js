@@ -6,6 +6,7 @@ import dotenv from "dotenv";
 import cookieParser from 'cookie-parser';
 
 import authRoutes from "./routes/authRoutes.js";
+import postRoutes from "./routes/postRoutes.js";
 import { authenticateToken } from './src/middlewares/authMiddleware.js';
 
 dotenv.config();
@@ -22,6 +23,7 @@ app.use(morgan("dev"));
 app.use(cookieParser());
 
 app.use('/auth',authRoutes);
+app.use('/auth',postRoutes);
 app.use(authenticateToken);
 
 app.get('/test',authenticateToken,(req,res) => {
