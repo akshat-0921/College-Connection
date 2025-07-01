@@ -8,7 +8,8 @@ import cookieParser from 'cookie-parser';
 import authRoutes from "./routes/authRoutes.js";
 import postRoutes from "./routes/postRoutes.js";
 import { authenticateToken } from './src/middlewares/authMiddleware.js';
-
+import updateRoute from "./routes/updateRoute.js"
+import forgotRoute from "./routes/forgetPswdRoute.js"
 dotenv.config();
 
 const app = express();
@@ -22,9 +23,12 @@ app.use(express.json());
 app.use(morgan("dev"));
 app.use(cookieParser());
 
+app.use("/",forgotRoute);
 app.use('/auth',authRoutes);
 app.use('/auth',postRoutes);
 app.use(authenticateToken);
+
+app.use("/update",updateRoute);
 
 app.get('/test',authenticateToken,(req,res) => {
     if (req.user) return res.json({ message: "Authenticated", user: req.user });
