@@ -18,18 +18,18 @@ export const Signup = async (req, res) => {
     const hashedPassword = await argon2.hash(password);
 
     const newUser = await prisma.user.create({
-    data: {
-        name,
-        email,
-        password: hashedPassword,
-        role,
-        department,
-        dob: new Date(dob),
-        gender,
-        scholarId: role === "STUDENT" ? scholarId : null,
-        job: null, // Professors will update later
-    },
-    });
+        data: {
+            name,
+            email,
+            password: hashedPassword,
+            role,
+            department,
+            dob: new Date(dob),
+            gender,
+            scholarId: role === "STUDENT" ? scholarId : null,
+            job: null, // Professors will update later
+        },
+        });
 
     const token = jwt.sign(
       {

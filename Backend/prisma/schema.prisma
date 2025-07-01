@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -26,11 +20,84 @@ model User {
   job        String?  // Only for professors
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
+  
+  // Relations
+  posts        Post[]
+  comments     Comment[]
+  postLikes    PostLike[]
+  commentLikes CommentLike[]
 }
 
+model Post {
+  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  content   String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  
+  // Foreign key to User
+  authorId  String    @db.ObjectId
+  author    User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  
+  // Relations
+  comments  Comment[]
+  likes     PostLike[]
+}
+
+model Comment {
+  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  content   String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  
+  // Foreign key to Post
+  postId    String    @db.ObjectId
+  post      Post      @relation(fields: [postId], references: [id], onDelete: Cascade)
+  
+  // Foreign key to User
+  authorId  String    @db.ObjectId
+  author    User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  
+  // Relations
+  likes     CommentLike[]
+}
+
+model PostLike {
+  id       String @id @default(auto()) @map("_id") @db.ObjectId
+  userId   String @db.ObjectId
+  postId   String @db.ObjectId
+  likedAt  DateTime @default(now())
+  
+  // Relations
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post     Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  
+  // Ensure a user can like a post only once
+  @@unique([userId, postId])
+}
+
+model CommentLike {
+  id        String  @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String  @db.ObjectId
+  commentId String  @db.ObjectId
+  likedAt   DateTime @default(now())
+  
+  // Relations
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  comment   Comment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  
+  // Ensure a user can like a comment only once
+  @@unique([userId, commentId])
+}
+
+model Otp {
+  id           String      @id @default(auto()) @map("_id") @db.ObjectId
+  email        String      @unique
+  otp          String
+  createdAt    DateTime  @default(now())
+  expiresAt    DateTime
+}
 
 enum Role {
   STUDENT
   PROFESSOR
 }
-
