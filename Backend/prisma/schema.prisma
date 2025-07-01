@@ -15,7 +15,7 @@ model User {
   role       Role
   department String
   dob        DateTime
-  gender     String
+  gender     String   
   scholarId  String?  // Only for students
   job        String?  // Only for professors
   createdAt  DateTime @default(now())
@@ -31,6 +31,7 @@ model User {
 model Post {
   id        String    @id @default(auto()) @map("_id") @db.ObjectId
   content   String
+  image     String?
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   

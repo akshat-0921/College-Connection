@@ -7,8 +7,9 @@ const prisma = new PrismaClient();
  * Expects: id, role, and fields to update in req.body
  */
 export const updateUser = async (req, res) => {
-  const { id, role, name, department, dob, gender, scholarId, job } = req.body;
-
+  const { role, name, department, dob, gender, scholarId, job } = req.body;
+  
+  const id = req.user.id;
   try {
     // Find the existing user
     const existingUser = await prisma.user.findUnique({ where: { id } });
