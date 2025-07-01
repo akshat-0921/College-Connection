@@ -4,6 +4,13 @@ import jwt from "jsonwebtoken";
 
 const prisma = new PrismaClient();
 
+// {
+//    "email":"rajesh@cse.nits.ac.in",
+//    "role":"PROFESSOR",
+//    "password":"rajesh"
+// }
+
+
 export const Login = async (req, res) => {
   const { email, password } = req.body;
 

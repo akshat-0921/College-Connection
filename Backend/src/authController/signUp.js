@@ -7,6 +7,16 @@ import nodemailer from "nodemailer"
 const prisma = new PrismaClient();
 
 // Signup with OTP verification
+// {
+//   "name": "Abhay Das",
+//   "email": "abhayd_ug_22@ece.nits.ac.in",
+//   "password": "123",
+//   "role": "STUDENT",
+//   "department": "CSE",
+//   "dob": "2003-08-15",
+//   "gender": "Male",
+//   "scholarId": "2214172"
+// }
 export const Signup = async (req, res) => {
   const { name, email, password, role, department, dob, gender, scholarId, otp } = req.body;
 
