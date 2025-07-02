@@ -1,22 +1,8 @@
-// import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import React from 'react';
+import AppRoutes from './routes/AppRoutes'; 
 
-// const App = () => {
-//   return (
-//     <Router>
-      
-//     </Router>
-//   );
-// };
-
-// export default App;
-import HomePage from './Pages/HomePage.jsx';
-
-function App() {
-  return (
-    <div>
-      <HomePage />
-    </div>
-  );
-}
+const App = () => {
+  return <AppRoutes />;
+};
 
 export default App;
