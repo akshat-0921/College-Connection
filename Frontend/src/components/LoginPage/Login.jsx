@@ -1,18 +1,42 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import axios from '../api/axios';
 import Register from '../RegisterPage/Register';
 
 const Login = () => {
-  const [activeTab, setActiveTab] = useState('Student');
-  const [showRegister, setShowRegister] = useState(false);
+  const { loginUser } = useAuth();
   const navigate = useNavigate();
 
-  const handleLogin = (e) => {
+  const [activeTab, setActiveTab] = useState('Student');
+  const [showRegister, setShowRegister] = useState(false);
+  const [formData, setFormData] = useState({ email: '', password: '' });
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
+  const handleNavigate= () =>{
+    navigate('/forget-password');
+  }
+
+  const handleLogin = async (e) => {
     e.preventDefault();
+    try {
+      const payload = {
+        email: formData.email,
+        password: formData.password,
+        role: activeTab.toUpperCase(), // "STUDENT" or "Professor"
+      };
 
-    // You can add real auth logic here if needed
+      const res = await axios.post('/auth/login', payload);
 
-    navigate('/home'); // Navigate to HomePage after login
+      loginUser(res.data.user);
+      navigate('/home');
+    } catch (err) {
+      console.error(err);
+      alert(err.response?.data?.message || 'Login error');
+    }
   };
 
   return (
@@ -34,7 +58,7 @@ const Login = () => {
             <div
               className="absolute top-0 left-0 h-full w-1/2 bg-blue-600 rounded-md transition-transform duration-300 ease-in-out"
               style={{
-                transform: activeTab === 'Teacher' ? 'translateX(100%)' : 'translateX(0%)',
+                transform: activeTab === 'Professor' ? 'translateX(100%)' : 'translateX(0%)',
               }}
             ></div>
 
@@ -46,10 +70,10 @@ const Login = () => {
                 Student
               </button>
               <button
-                onClick={() => setActiveTab('Teacher')}
-                className={`w-1/2 flex items-center justify-center transition-colors ${activeTab === 'Teacher' ? 'text-white' : 'text-gray-300'}`}
+                onClick={() => setActiveTab('Professor')}
+                className={`w-1/2 flex items-center justify-center transition-colors ${activeTab === 'Professor' ? 'text-white' : 'text-gray-300'}`}
               >
-                Teacher
+                Professor
               </button>
             </div>
           </div>
@@ -62,14 +86,20 @@ const Login = () => {
 
             <form className="space-y-4" onSubmit={handleLogin}>
               <input
+                name="email"
                 type="text"
-                placeholder="Email address or phone number"
+                placeholder="Email address"
+                value={formData.email}
+                onChange={handleChange}
                 className="w-full px-4 py-3 rounded-md bg-[#334155] text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-600"
                 required
               />
               <input
+                name="password"
                 type="password"
                 placeholder="Password"
+                value={formData.password}
+                onChange={handleChange}
                 className="w-full px-4 py-3 rounded-md bg-[#334155] text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-600"
                 required
               />
@@ -82,7 +112,7 @@ const Login = () => {
             </form>
 
             <div className="text-center mt-3">
-              <button className="text-sm text-blue-400 hover:underline">
+              <button className="text-sm text-blue-400 hover:underline" onClick={handleNavigate}>
                 Forgotten password?
               </button>
             </div>

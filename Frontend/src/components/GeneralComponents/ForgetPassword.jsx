@@ -1,20 +1,26 @@
 import React, { useState } from "react";
 import { FaArrowLeft } from "react-icons/fa";
+import { useNavigate } from "react-router-dom";
+import axios from "../api/axios";
 import Footer from "../GeneralComponents/Footer";
 
 const ForgetPassword = () => {
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
+  const navigate = useNavigate();
 
-  const handleSubmit = () => {
-    if (!newPassword || !confirmPassword) {
-      setMessage("Please fill in both fields.");
-    } else if (newPassword !== confirmPassword) {
-      setMessage("Passwords do not match.");
-    } else {
-      setMessage("Password reset successful.");
-      // Submit new password to backend
+  const handleSubmit = async () => {
+    if (!email) {
+      setMessage("Please enter your email address.");
+      return;
+    }
+
+    try {
+      const res = await axios.post("/forgot-password", { email });
+      setMessage("Password reset link sent to your email.");
+    } catch (err) {
+      console.error(err);
+      setMessage(err.response?.data?.message || "Error sending reset email.");
     }
   };
 
@@ -24,41 +30,35 @@ const ForgetPassword = () => {
         <div className="w-full max-w-md bg-white shadow-lg px-8 py-10 text-center space-y-6 rounded-md">
           <button
             className="text-[#5674bb] flex items-center mb-6 text-lg font-semibold"
-            onClick={() => console.log("Back pressed")}
+            onClick={() => navigate(-1)}
           >
             <FaArrowLeft className="mr-2" />
             Back
           </button>
 
           <div>
-            <h2 className="text-2xl font-bold mb-4 text-gray-800">Reset Your Password</h2>
+            <h2 className="text-2xl font-bold mb-4 text-gray-800">Forgot Password</h2>
+            <p className="text-gray-600 mb-4">
+              Enter your email address to receive a password reset link.
+            </p>
           </div>
 
           <div className="space-y-4 text-left">
             <div>
-              <label className="text-sm text-gray-700">New Password</label>
+              <label className="text-sm text-gray-700">Email address</label>
               <input
-                type="password"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="Enter new password"
-                className="w-full mt-1 px-4 py-3 rounded-md bg-gray-100 text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#5674bb]"
-              />
-            </div>
-
-            <div>
-              <label className="text-sm text-gray-700">Confirm Password</label>
-              <input
-                type="password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Confirm new password"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Enter your email"
                 className="w-full mt-1 px-4 py-3 rounded-md bg-gray-100 text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#5674bb]"
               />
             </div>
 
             {message && (
-              <p className="text-sm text-center mt-2 text-red-500">{message}</p>
+              <p className={`text-sm text-center mt-2 ${message.includes("sent") ? "text-green-600" : "text-red-500"}`}>
+                {message}
+              </p>
             )}
           </div>
 
@@ -66,7 +66,7 @@ const ForgetPassword = () => {
             onClick={handleSubmit}
             className="w-full py-3 rounded-lg font-semibold text-white bg-[#1e2b49] hover:bg-[#5174c4] transition"
           >
-            Continue
+            Send Reset Link
           </button>
         </div>
       </div>
