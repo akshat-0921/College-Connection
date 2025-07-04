@@ -25,8 +25,8 @@ app.use(cookieParser());
 
 app.use("/",forgotRoute);
 app.use('/auth',authRoutes);
-app.use('/auth',postRoutes);
 app.use(authenticateToken);
+app.use('/auth',postRoutes);
 
 app.use("/update",updateRoute);
 

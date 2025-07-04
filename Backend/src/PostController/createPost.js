@@ -5,7 +5,7 @@ const prisma = new PrismaClient();
 
 const createPost = async (req, res) => {
   try {
-    const { content } = req.body;
+    const { content, visibility } = req.body; // <-- visibility added
     const userId = req.user.id;
 
     console.log("User ID:", userId);
@@ -26,6 +26,7 @@ const createPost = async (req, res) => {
       data: {
         content,
         image: imageUrl,
+        visibility, // <-- added visibility here
         author: {
           connect: { id: userId }
         }

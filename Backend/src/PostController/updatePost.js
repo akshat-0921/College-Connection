@@ -7,12 +7,12 @@ import { uploadOnCloudinary } from "../utils/uploadOnCloudinary.js";
 const updatePost = async (req, res) => {
   try {
     const { postId } = req.params;
-    const { content } = req.body;
+    const { content, visibility } = req.body; 
     const userId = req.user.id;
 
     const post = await prisma.post.findUnique({
       where: { id: postId },
-      select: { authorId: true }
+      select: { authorId: true },
     });
 
     if (!post || post.authorId !== userId) {
@@ -33,8 +33,14 @@ const updatePost = async (req, res) => {
       where: { id: postId },
       data: {
         content,
-        ...(imageUrl && { image: imageUrl })
-      }
+        ...(imageUrl && { image: imageUrl }),
+        ...(visibility && { visibility }), // updated to accept enum Visibility: PUBLIC or GRPS_ONLY
+      },
+      include: {
+        author: true,
+        comments: true,
+        likes: true,
+      },
     });
 
     return res.status(200).json({ success: true, post: updatedPost });
@@ -42,7 +48,7 @@ const updatePost = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Failed to update post",
-      error: error.message
+      error: error.message,
     });
   }
 };

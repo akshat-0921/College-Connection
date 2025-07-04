@@ -1,3 +1,144 @@
+// generator client {
+//   provider = "prisma-client-js"
+// }
+
+// datasource db {
+//   provider = "mongodb"
+//   url      = env("DATABASE_URL")
+// }
+
+// model User {
+//   id           String   @id @default(auto()) @map("_id") @db.ObjectId
+//   name         String
+//   email        String   @unique
+//   password     String
+//   role         Role
+//   department   String
+//   dob          DateTime
+//   gender       String
+//   profileImage String?  // New field - optional profile image URL
+
+//   scholarId    String?  // Only for students
+//   job          String?  // Only for professors
+//   createdAt    DateTime @default(now())
+//   updatedAt    DateTime @updatedAt
+
+//   // Relations
+//   posts        Post[]
+//   comments     Comment[]
+//   postLikes    PostLike[]
+//   commentLikes CommentLike[]
+//   savedPosts   SavedPost[]
+//   favorites    FavoritePost[]
+// }
+
+// model Post {
+//   id         String    @id @default(auto()) @map("_id") @db.ObjectId
+//   content    String
+//   image      String?   // <-- New optional field
+//   createdAt  DateTime  @default(now())
+//   updatedAt  DateTime  @updatedAt
+//   visibility Visibility @default(PUBLIC) // <-- New field added
+
+//   // Foreign key to User
+//   authorId   String    @db.ObjectId
+//   author     User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+//   // Relations
+//   comments   Comment[]
+//   likes      PostLike[]
+//   saves      SavedPost[]
+//   favorites  FavoritePost[]
+// }
+
+// model SavedPost {
+//   id        String   @id @default(auto()) @map("_id") @db.ObjectId
+//   userId    String   @db.ObjectId
+//   postId    String   @db.ObjectId
+//   savedAt   DateTime @default(now())
+
+//   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+//   post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+//   @@unique([userId, postId])
+// }
+
+// model FavoritePost {
+//   id        String   @id @default(auto()) @map("_id") @db.ObjectId
+//   userId    String   @db.ObjectId
+//   postId    String   @db.ObjectId
+//   favoritedAt DateTime @default(now())
+
+//   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+//   post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+//   // ✅ Ensure a user can favorite a post only once
+//   @@unique([userId, postId])
+// } 
+
+// model Comment {
+//   id        String    @id @default(auto()) @map("_id") @db.ObjectId
+//   content   String
+//   createdAt DateTime  @default(now())
+//   updatedAt DateTime  @updatedAt
+
+//   postId    String    @db.ObjectId
+//   post      Post      @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+//   authorId  String    @db.ObjectId
+//   author    User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+//   likes     CommentLike[]
+
+//   @@unique([postId, authorId]) // ✅ Enforces one comment per user per post
+// }
+
+// model PostLike {
+//   id       String @id @default(auto()) @map("_id") @db.ObjectId
+//   userId   String @db.ObjectId
+//   postId   String @db.ObjectId
+//   likedAt  DateTime @default(now())
+
+//   // Relations
+//   user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+//   post     Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+//   // Ensure a user can like a post only once
+//   @@unique([userId, postId])
+// }
+
+// model CommentLike {
+//   id        String  @id @default(auto()) @map("_id") @db.ObjectId
+//   userId    String  @db.ObjectId
+//   commentId String  @db.ObjectId
+//   likedAt   DateTime @default(now())
+
+//   // Relations
+//   user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+//   comment   Comment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+//   // Ensure a user can like a comment only once
+//   @@unique([userId, commentId])
+// }
+
+// model Otp {
+//   id           String      @id @default(auto()) @map("_id") @db.ObjectId
+//   email        String      @unique
+//   otp          String
+//   createdAt    DateTime  @default(now())
+//   expiresAt    DateTime
+// }
+
+// enum Role {
+//   STUDENT
+//   PROFESSOR
+// }
+
+// enum Visibility {
+//   PUBLIC
+//   GRPS_ONLY
+// }
+
 generator client {
   provider = "prisma-client-js"
 }
@@ -8,98 +149,145 @@ datasource db {
 }
 
 model User {
-  id         String   @id @default(auto()) @map("_id") @db.ObjectId
-  name       String
-  email      String   @unique
-  password   String
-  role       Role
-  department String
-  dob        DateTime
-  gender     String   
-  scholarId  String?  // Only for students
-  job        String?  // Only for professors
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-  
-  // Relations
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  name         String
+  email        String   @unique
+  password     String
+  role         Role
+  department   String
+  dob          DateTime
+  gender       String
+  profileImage String?
+
+  scholarId String?
+  job       String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   posts        Post[]
   comments     Comment[]
   postLikes    PostLike[]
   commentLikes CommentLike[]
+  savedPosts   SavedPost[]
+  favorites    FavoritePost[]
+  reports      Report[] // 👈 opposite field of Report.user
 }
 
 model Post {
-  id        String    @id @default(auto()) @map("_id") @db.ObjectId
-  content   String
-  image     String?   // <-- New optional field
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  id         String     @id @default(auto()) @map("_id") @db.ObjectId
+  content    String
+  image      String?
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+  visibility Visibility @default(PUBLIC)
 
-  // Foreign key to User
-  authorId  String    @db.ObjectId
-  author    User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  authorId String @db.ObjectId
+  author   User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
 
-  // Relations
   comments  Comment[]
   likes     PostLike[]
+  saves     SavedPost[]
+  favorites FavoritePost[]
+  reports   Report[] // 👈 opposite field of Report.post
 }
 
+model SavedPost {
+  id      String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId  String   @db.ObjectId
+  postId  String   @db.ObjectId
+  savedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, postId])
+}
+
+model FavoritePost {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String   @db.ObjectId
+  postId      String   @db.ObjectId
+  favoritedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, postId])
+}
 
 model Comment {
-  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
   content   String
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  
-  // Foreign key to Post
-  postId    String    @db.ObjectId
-  post      Post      @relation(fields: [postId], references: [id], onDelete: Cascade)
-  
-  // Foreign key to User
-  authorId  String    @db.ObjectId
-  author    User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  
-  // Relations
-  likes     CommentLike[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  postId String @db.ObjectId
+  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  authorId String @db.ObjectId
+  author   User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  likes   CommentLike[]
+  reports Report[] // 👈 opposite field of Report.comment
+
+  @@unique([postId, authorId])
 }
 
 model PostLike {
-  id       String @id @default(auto()) @map("_id") @db.ObjectId
-  userId   String @db.ObjectId
-  postId   String @db.ObjectId
-  likedAt  DateTime @default(now())
-  
-  // Relations
-  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  post     Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
-  
-  // Ensure a user can like a post only once
+  id      String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId  String   @db.ObjectId
+  postId  String   @db.ObjectId
+  likedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
   @@unique([userId, postId])
 }
 
 model CommentLike {
-  id        String  @id @default(auto()) @map("_id") @db.ObjectId
-  userId    String  @db.ObjectId
-  commentId String  @db.ObjectId
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @db.ObjectId
+  commentId String   @db.ObjectId
   likedAt   DateTime @default(now())
-  
-  // Relations
-  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  comment   Comment @relation(fields: [commentId], references: [id], onDelete: Cascade)
-  
-  // Ensure a user can like a comment only once
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  comment Comment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
   @@unique([userId, commentId])
 }
 
 model Otp {
-  id           String      @id @default(auto()) @map("_id") @db.ObjectId
-  email        String      @unique
-  otp          String
-  createdAt    DateTime  @default(now())
-  expiresAt    DateTime
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  email     String   @unique
+  otp       String
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+}
+
+model Report {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @db.ObjectId
+  postId    String?  @db.ObjectId
+  commentId String?  @db.ObjectId
+  reason    String
+  createdAt DateTime @default(now())
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post    Post?    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  comment Comment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([postId])
+  @@index([commentId])
 }
 
 enum Role {
   STUDENT
   PROFESSOR
+}
+
+enum Visibility {
+  PUBLIC
+  GRPS_ONLY
 }

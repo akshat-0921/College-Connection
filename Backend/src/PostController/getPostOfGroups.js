@@ -1,10 +1,12 @@
 import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
-
+//NEED TO BE CHANGED -> CURRENTLY ALL THE GROUP POST IS TAKEN OUT, BUT WE NEED MY GROUPS POSTS ONLY
+//NOT TESTED
 const getAllPost = async (req, res) => {
   try {
     const posts = await prisma.post.findMany({
+      where: { visibility: 'GRPS_ONLY' }, // <-- filter for PUBLIC visibility
       orderBy: { createdAt: 'desc' },
       include: {
         author: {

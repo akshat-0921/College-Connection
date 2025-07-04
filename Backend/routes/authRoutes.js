@@ -5,6 +5,7 @@ import { Logout } from '../src/authController/logout.js'
 import { authenticateToken } from '../src/middlewares/authMiddleware.js'
 import { validateNitEmail } from '../src/middlewares/validateNitEmail.js'
 import { sendOtp } from '../src/authController/signupOtpSend.js'
+import getCurrentUser from '../src/authController/getCurruser.js'
 
 const router = express.Router();
 
@@ -18,5 +19,7 @@ router.post("/login", validateNitEmail, Login);
 router.post("/logout", authenticateToken, Logout);
 
 router.post("/sendotp",sendOtp);
+
+router.get("/user/current", authenticateToken, getCurrentUser);
 
 export default router;
