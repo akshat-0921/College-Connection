@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { FiChevronUp } from "react-icons/fi";
 import axios from "../api/axios";
 import Post from "./Post";
-import { useNavigate } from "react-router-dom"; // ✅ added
+import { useNavigate } from "react-router-dom";
 
 const Body = ({ searchResults = [] }) => {
   const [filterOpen, setFilterOpen] = useState(false);
@@ -11,34 +11,30 @@ const Body = ({ searchResults = [] }) => {
   const [loading, setLoading] = useState(false);
   const [currentUserId, setCurrentUserId] = useState(null);
   const dropdownRef = useRef(null);
-  const navigate = useNavigate(); // ✅ added
+  const navigate = useNavigate();
 
   const filterOptions = ["All", "Students", "Professors"];
+
+  // ✅ Search Filters State
+  const [roleFilter, setRoleFilter] = useState("");
+  const [departmentFilter, setDepartmentFilter] = useState("");
+  const [genderFilter, setGenderFilter] = useState("");
+  const [jobFilter, setJobFilter] = useState("");
 
   useEffect(() => {
     const fetchCurrentUser = async () => {
       try {
         const res = await axios.get("/auth/user/current");
-        console.log("✅ /auth/user/current response:", res.data);
         const userId = res.data?.user?.id;
         if (userId) {
           setCurrentUserId(userId);
           localStorage.setItem("userId", userId);
-          console.log("✅ Got current user ID:", userId);
-        } else {
-          throw new Error("User ID not in response");
         }
       } catch (err) {
         const fallbackId = localStorage.getItem("userId");
-        if (fallbackId) {
-          setCurrentUserId(fallbackId);
-          console.warn("⚠️ Using fallback userId from localStorage:", fallbackId);
-        } else {
-          console.error("❌ Could not get user ID at all");
-        }
+        if (fallbackId) setCurrentUserId(fallbackId);
       }
     };
-
     fetchCurrentUser();
   }, []);
 
@@ -86,27 +82,82 @@ const Body = ({ searchResults = [] }) => {
       <div className="w-full flex flex-col lg:flex-row gap-8">
         {/* Left Section */}
         <div className="w-full lg:flex-1">
-          {/* ✅ Search Results Block */}
+          {/* ✅ Search Results Block with Filters */}
           {searchResults.length > 0 ? (
             <div className="mt-6 bg-[#1e293b] p-6 rounded-lg">
               <h2 className="text-xl font-bold mb-4">Search Results</h2>
-              {searchResults.map((user) => (
-                <div
-                  key={user.id}
-                  className="flex items-center gap-4 py-3 border-b border-gray-700 cursor-pointer"
-                  onClick={() => navigate(`/user/${user.id}`)}
+
+              {/* Filters */}
+              <div className="flex flex-wrap gap-4 mb-4">
+                {/* Role Filter */}
+                <select
+                  value={roleFilter}
+                  onChange={(e) => setRoleFilter(e.target.value)}
+                  className="bg-[#334155] px-4 py-2 rounded"
                 >
-                  <img
-                    src={`https://i.pravatar.cc/40?u=${user.id}`}
-                    className="w-10 h-10 rounded-full"
-                    alt="avatar"
-                  />
-                  <div>
-                    <p className="font-semibold">{user.name}</p>
-                    <p className="text-xs text-gray-400">{user.department}</p>
+                  <option value="">All Roles</option>
+                  <option value="STUDENT">Student</option>
+                  <option value="PROFESSOR">Professor</option>
+                  <option value="ADMIN">Admin</option>
+                </select>
+
+                {/* Department Filter */}
+                <input
+                  type="text"
+                  placeholder="Department"
+                  value={departmentFilter}
+                  onChange={(e) => setDepartmentFilter(e.target.value)}
+                  className="bg-[#334155] px-4 py-2 rounded"
+                />
+
+                {/* Gender Filter */}
+                <select
+                  value={genderFilter}
+                  onChange={(e) => setGenderFilter(e.target.value)}
+                  className="bg-[#334155] px-4 py-2 rounded"
+                >
+                  <option value="">All Genders</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+
+                {/* Job Filter */}
+                <input
+                  type="text"
+                  placeholder="Job"
+                  value={jobFilter}
+                  onChange={(e) => setJobFilter(e.target.value)}
+                  className="bg-[#334155] px-4 py-2 rounded"
+                />
+              </div>
+
+              {/* Filtered Search Results */}
+              {searchResults
+                .filter((user) => {
+                  if (roleFilter && user.role !== roleFilter) return false;
+                  if (departmentFilter && !user.department?.toLowerCase().includes(departmentFilter.toLowerCase())) return false;
+                  if (genderFilter && user.gender !== genderFilter) return false;
+                  if (jobFilter && !user.job?.toLowerCase().includes(jobFilter.toLowerCase())) return false;
+                  return true;
+                })
+                .map((user) => (
+                  <div
+                    key={user.id}
+                    className="flex items-center gap-4 py-3 border-b border-gray-700 cursor-pointer"
+                    onClick={() => navigate(`/user/${user.id}`)}
+                  >
+                    <img
+                      src={`https://i.pravatar.cc/40?u=${user.id}`}
+                      className="w-10 h-10 rounded-full"
+                      alt="avatar"
+                    />
+                    <div>
+                      <p className="font-semibold">{user.name}</p>
+                      <p className="text-xs text-gray-400">{user.department}</p>
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
             </div>
           ) : (
             <>
@@ -134,7 +185,7 @@ const Body = ({ searchResults = [] }) => {
                 ))}
               </div>
 
-              {/* Filter */}
+              {/* Filter Dropdown for Posts */}
               <div className="flex justify-end mb-4">
                 <div className="relative" ref={dropdownRef}>
                   <button

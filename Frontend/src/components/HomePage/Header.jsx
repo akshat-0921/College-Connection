@@ -10,11 +10,11 @@ import {
   FiHeart,
 } from "react-icons/fi";
 import CreatePost from "./CreatePost";
-import ProfileDropdown from "./ProfileDropdown"; // ✅ from first
+import ProfileDropdown from "./ProfileDropdown";
 
 const Header = ({ setSearchResults }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [isPostModalOpen, setIsPostModalOpen] = useState(false); // ✅ from first
+  const [isPostModalOpen, setIsPostModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchSuggestions, setSearchSuggestions] = useState([]);
   const dropdownRef = useRef(null);
@@ -118,7 +118,7 @@ const Header = ({ setSearchResults }) => {
 
           {isDropdownOpen && (
             <div ref={dropdownRef}>
-              <ProfileDropdown onClose={() => setIsDropdownOpen(false)} /> {/* ✅ from first */}
+              <ProfileDropdown onClose={() => setIsDropdownOpen(false)} />
             </div>
           )}
         </div>
