@@ -11,6 +11,7 @@ import { authenticateToken } from './src/middlewares/authMiddleware.js';
 import updateRoute from "./routes/updateRoute.js"
 import forgotRoute from "./routes/forgetPswdRoute.js"
 import searchRoute from "./routes/searchRoute.js"
+import profileRoute from "./routes/profileRoutes.js"
 dotenv.config();
 
 const app = express();
@@ -30,6 +31,9 @@ app.use('/auth',authRoutes);
 app.use(authenticateToken);
 app.use('/auth',postRoutes);
 app.use("/update",updateRoute);
+app.use("/api/profile", profileRoute);
+
+
 
 app.get('/test',authenticateToken,(req,res) => {
     if (req.user) return res.json({ message: "Authenticated", user: req.user });
