@@ -14,12 +14,34 @@ export const searchUsers = async (req, res) => {
 
 export const getUserById = async (req, res) => {
   const { id } = req.params;
+  const includePosts = req.query.includePosts === "true";
+
   try {
-    const user = await userSearchService.prisma.user.findUnique({ where: { id } });
-    if (!user) return res.status(404).json({ success: false, message: "User not found" });
+    const user = await userSearchService.prisma.user.findUnique({
+      where: { id },
+      include: includePosts
+        ? {
+            posts: {
+              orderBy: { createdAt: "desc" },
+              select: {
+                id: true,
+                content: true,
+                image: true,
+                createdAt: true,
+              },
+            },
+          }
+        : undefined,
+    });
+
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
+
     res.json({ success: true, data: user });
   } catch (error) {
     console.error("Get user error:", error);
     res.status(500).json({ success: false, message: "Internal server error" });
   }
 };
+
