@@ -1,5 +1,7 @@
 import { v2 as cloudinary } from "cloudinary";
 import fs from "fs";
+import dotenv from 'dotenv';
+dotenv.config();
 
 cloudinary.config({
   cloud_name: process.env.CLOUD_NAME,
@@ -7,29 +9,26 @@ cloudinary.config({
   api_secret: process.env.API_SECRET,
 });
 
-const uploadOnCloudinary = async (localFilePath) => {
+export const uploadOnCloudinary = async (localFilePath) => {
   try {
     if (!localFilePath) return null;
-    //upload the file on cloudinary
-
-    try {
-      const response = await cloudinary.uploader.upload(localFilePath, {
-        resource_type: "auto",
-      });
-      console.log("Upload successful");
-      // file has been uploaded successfull
-     //console.log("file is uploaded on cloudinary ", response.url);
-      fs.unlinkSync(localFilePath);
-      return response;
-    } catch (error) {
-      console.error("Error uploading to Cloudinary:", error.message);
-    }
-
-    
+    const response = await cloudinary.uploader.upload(localFilePath, { resource_type: "auto", folder: "classroom_attachments" });
+    fs.unlinkSync(localFilePath);
+    return response;
   } catch (error) {
-    fs.unlinkSync(localFilePath); // remove the locally saved temporary file as the upload operation got failed
+    if (fs.existsSync(localFilePath)) fs.unlinkSync(localFilePath);
+    console.error("Cloudinary Upload Error:", error);
     return null;
   }
 };
 
-export { uploadOnCloudinary };
+export const uploadDataStream = async (dataUrl, folder) => {
+    try {
+        if (!dataUrl) return null;
+        const response = await cloudinary.uploader.upload(dataUrl, { resource_type: "image", folder });
+        return response;
+    } catch (error) {
+        console.error("Cloudinary Data Stream Upload Error:", error);
+        return null;
+    }
+}
