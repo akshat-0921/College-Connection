@@ -1,13 +1,12 @@
-import React, { useState } from 'react';
+// ClassworkView.jsx
+import React, { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
 import { FileText, Clock, Plus, Loader2 } from 'lucide-react';
 import axiosInstance from '../components/api/axios.jsx';
-// import { useAuth } from '../context/AuthContext.jsx'; // No longer needed
 import CreateAssignmentModal from '../components/modals/CreateAssignmentModal.jsx';
 
-// --- API Functions ---
 const fetchAssignments = async (id) => {
   const response = await axiosInstance.get(`/api/classrooms/${id}/assignments`);
   return response.data;
@@ -18,10 +17,28 @@ const fetchClassroom = async (id) => {
   return response.data;
 };
 
-// Component now accepts user as a prop
-export default function ClassworkView({ classroomId, user }) {
+export default function ClassworkView({ classroomId }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  // const { user } = useAuth(); // Removed: user now comes from props
+  const [user, setUser] = useState(null);
+  const [isAuthLoading, setIsAuthLoading] = useState(true);
+
+  // Manually fetch user on mount
+  useEffect(() => {
+    const fetchCurrentUser = async () => {
+      try {
+        const res = await axiosInstance.get('/auth/user/current');
+        setUser(res.data.user);
+      } catch (err) {
+        console.error('User not authenticated.', err);
+        setUser(null);
+      } finally {
+        setIsAuthLoading(false);
+      }
+    };
+    fetchCurrentUser();
+  }, []);
+
+  
 
   const { data: assignments, isLoading: assignmentsLoading, refetch } = useQuery({
     queryKey: ['assignments', classroomId],
@@ -35,20 +52,19 @@ export default function ClassworkView({ classroomId, user }) {
     enabled: !!classroomId,
   });
 
-  // Permission check uses the user from props
   const canCreateAssignments = () => {
     if (!user || !classroom) return false;
-    if (user.role === 'PROFESSOR') return true;
-    if (classroom.professor?.id === user.id) return true;
-    return false;
+    return user.role === 'PROFESSOR' && classroom.professor?.id === user.id;
   };
+  console.log(user);
+  
 
   const onAssignmentCreated = () => {
     setIsModalOpen(false);
     refetch();
   };
 
-  const isLoading = assignmentsLoading || classroomLoading;
+  const isLoading = isAuthLoading || assignmentsLoading || classroomLoading;
 
   if (isLoading) {
     return (
@@ -64,7 +80,10 @@ export default function ClassworkView({ classroomId, user }) {
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-2xl font-bold text-gray-800">Classwork</h2>
         {canCreateAssignments() && (
-          <button onClick={() => setIsModalOpen(true)} className="bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg shadow hover:bg-blue-700 transition-colors flex items-center gap-2">
+          <button
+            onClick={() => setIsModalOpen(true)}
+            className="bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg shadow hover:bg-blue-700 transition-colors flex items-center gap-2"
+          >
             <Plus size={20} />
             Create Assignment
           </button>
@@ -72,22 +91,35 @@ export default function ClassworkView({ classroomId, user }) {
       </div>
 
       {isModalOpen && (
-        <CreateAssignmentModal classroomId={classroomId} onClose={() => setIsModalOpen(false)} onSuccess={onAssignmentCreated} />
+        <CreateAssignmentModal
+          classroomId={classroomId}
+          onClose={() => setIsModalOpen(false)}
+          onSuccess={onAssignmentCreated}
+        />
       )}
 
       <div className="space-y-4">
         {assignments && assignments.length > 0 ? (
           assignments.map((assignment) => {
-            const userSubmission = assignment.submissions?.find(s => s.studentId === user?.id);
+            const userSubmission = assignment.submissions?.find(
+              (s) => s.studentId === user?.id
+            );
+
             return (
-              <Link to={`/classrooms/${classroomId}/assignments/${assignment.id}`} key={assignment.id} className="block">
+              <Link
+                to={`/classrooms/${classroomId}/assignments/${assignment.id}`}
+                key={assignment.id}
+                className="block"
+              >
                 <div className="bg-gray-50 border p-4 rounded-lg flex justify-between items-center hover:bg-gray-100 hover:border-blue-500 transition-colors">
                   <div className="flex items-center gap-4">
                     <div className="bg-blue-100 p-3 rounded-full">
                       <FileText className="text-blue-600" size={24} />
                     </div>
                     <div>
-                      <h3 className="text-lg font-semibold text-gray-900">{assignment.title}</h3>
+                      <h3 className="text-lg font-semibold text-gray-900">
+                        {assignment.title}
+                      </h3>
                       <p className="text-sm text-gray-500">
                         Posted {format(new Date(assignment.createdAt), 'MMM d')}
                       </p>
@@ -97,18 +129,27 @@ export default function ClassworkView({ classroomId, user }) {
                     {assignment.dueDate && (
                       <div className="flex items-center gap-2 text-gray-600">
                         <Clock size={16} />
-                        <span>Due {format(new Date(assignment.dueDate), 'MMM d, yyyy')}</span>
+                        <span>
+                          Due {format(new Date(assignment.dueDate), 'MMM d, yyyy')}
+                        </span>
                       </div>
                     )}
                     {assignment.points && (
-                      <div className="text-gray-600 font-semibold">{assignment.points} pts</div>
+                      <div className="text-gray-600 font-semibold">
+                        {assignment.points} pts
+                      </div>
                     )}
-                    <div className={`px-3 py-1 rounded-full font-medium text-xs ${
-                      userSubmission?.status === 'SUBMITTED' ? 'bg-yellow-100 text-yellow-800'
-                      : userSubmission?.status === 'GRADED' ? 'bg-green-100 text-green-800'
-                      : userSubmission?.status === 'RETURNED' ? 'bg-blue-100 text-blue-800'
-                      : 'bg-gray-100 text-gray-800'
-                    }`}>
+                    <div
+                      className={`px-3 py-1 rounded-full font-medium text-xs ${
+                        userSubmission?.status === 'SUBMITTED'
+                          ? 'bg-yellow-100 text-yellow-800'
+                          : userSubmission?.status === 'GRADED'
+                          ? 'bg-green-100 text-green-800'
+                          : userSubmission?.status === 'RETURNED'
+                          ? 'bg-blue-100 text-blue-800'
+                          : 'bg-gray-100 text-gray-800'
+                      }`}
+                    >
                       {userSubmission?.status === 'SUBMITTED' && 'Turned In'}
                       {userSubmission?.status === 'GRADED' && `Graded (${userSubmission.grade || 'N/A'})`}
                       {userSubmission?.status === 'RETURNED' && 'Returned'}
@@ -126,7 +167,7 @@ export default function ClassworkView({ classroomId, user }) {
             <p className="text-sm text-gray-500">
               {canCreateAssignments()
                 ? 'Click "Create Assignment" to get started.'
-                : 'Your teacher hasn\'t posted any assignments.'}
+                : "Your teacher hasn't posted any assignments."}
             </p>
           </div>
         )}
