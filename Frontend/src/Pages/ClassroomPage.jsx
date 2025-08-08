@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { NavLink, Route, Routes, useParams, Navigate } from 'react-router-dom';
 import axiosInstance from '../components/api/axios.jsx';
-import { Book, Users, MessageSquare, Video, ClipboardCopy } from 'lucide-react';
+import { Book, Users, MessageSquare, Video, ClipboardCopy, Loader2 } from 'lucide-react';
 import ClassworkView from '../views/ClassworkView.jsx';
 import StreamView from '../views/StreamView.jsx';
 import PeopleView from '../views/PeopleView.jsx';
@@ -20,66 +20,77 @@ const startLiveSession = async (classroomId) => {
   return response.data;
 };
 
-/**
- * Main page for a single classroom.
- * It handles navigation between Stream, Classwork, and People views.
- */
 export default function ClassroomPage() {
   const { classroomId } = useParams();
   const [liveSession, setLiveSession] = useState(null);
+  
+  // --- State for manual user fetching ---
+  const [user, setUser] = useState(null);
+  const [isAuthLoading, setIsAuthLoading] = useState(true);
 
-  // Query to fetch classroom details
-  const { data: classroom, isLoading, isError } = useQuery({
+  // --- Manually fetch the current user ---
+  useEffect(() => {
+    const fetchCurrentUser = async () => {
+      try {
+        const res = await axiosInstance.get("/auth/user/current");
+        setUser(res.data.user);
+      } catch (err) {
+        console.error("User not authenticated, redirecting.", err);
+        setUser(null); // Ensure user is null on error
+      } finally {
+        setIsAuthLoading(false);
+      }
+    };
+    fetchCurrentUser();
+  }, []); // Empty dependency array means this runs once on mount
+
+  const { data: classroom, isLoading: isClassroomLoading, isError } = useQuery({
     queryKey: ['classroom', classroomId],
     queryFn: () => fetchClassroom(classroomId),
-    enabled: !!classroomId, // Ensures the query runs only when classroomId is available
+    enabled: !!classroomId && !isAuthLoading, // Only run when auth check is complete
   });
 
-  // Mutation to start a new live session
   const startSessionMutation = useMutation({
     mutationFn: startLiveSession,
-    onSuccess: (data) => {
-      setLiveSession(data); // Show the live class modal on success
-    },
-    onError: (error) => {
-      console.error("Failed to start live session:", error);
-      // You could show an error message to the user here
-    }
+    onSuccess: (data) => setLiveSession(data),
+    onError: (error) => console.error("Failed to start live session:", error),
   });
 
-  // Dynamic class for active navigation links
   const navLinkClass = ({ isActive }) =>
     `flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
       isActive ? 'bg-blue-100 text-blue-700' : 'text-gray-600 hover:bg-gray-100'
     }`;
 
-  // Function to copy the classroom join code to the clipboard
   const copyJoinCode = () => {
     if (classroom?.joinCode) {
       navigator.clipboard.writeText(classroom.joinCode);
-      // Consider using a more modern notification system than alert()
       alert("Join code copied to clipboard!");
     }
   };
 
-  if (isLoading) {
-    return <div className="text-center p-8">Loading classroom...</div>;
+  // Loading and Authentication Checks
+  if (isAuthLoading || isClassroomLoading) {
+    return (
+      <div className="flex justify-center items-center h-screen">
+        <Loader2 className="animate-spin text-blue-500" size={48} />
+      </div>
+    );
+  }
+
+  // If auth is done and there's no user, redirect to login
+  if (!user) {
+    return <Navigate to="/" replace />;
   }
 
   if (isError || !classroom) {
-    return <div className="text-center p-8 text-red-600">Classroom not found or an error occurred.</div>;
+    return <div className="text-center p-8 text-red-600">Classroom not found.</div>;
   }
 
   return (
     <>
-      {/* Live Session Modal */}
       {liveSession && (
-        <LiveClassModal
-          sessionId={liveSession.id}
-          onClose={() => setLiveSession(null)}
-        />
+        <LiveClassModal sessionId={liveSession.id} onClose={() => setLiveSession(null)} />
       )}
-
       <div className="max-w-7xl mx-auto p-4 sm:p-8">
         {/* Classroom Header */}
         <div className="bg-white p-6 rounded-lg shadow-md mb-6">
@@ -87,58 +98,29 @@ export default function ClassroomPage() {
           <p className="text-md sm:text-lg text-gray-600 mt-1">{classroom.subject}</p>
           <div className="mt-4 flex items-center gap-2 flex-wrap">
             <p className="text-sm text-gray-500 font-semibold">Join Code:</p>
-            <span className="font-mono bg-gray-100 p-2 rounded-md text-gray-800">
-              {classroom.joinCode}
-            </span>
-            <button
-              onClick={copyJoinCode}
-              title="Copy code"
-              className="p-2 text-gray-500 hover:bg-gray-200 rounded-full transition-colors"
-            >
+            <span className="font-mono bg-gray-100 p-2 rounded-md text-gray-800">{classroom.joinCode}</span>
+            <button onClick={copyJoinCode} title="Copy code" className="p-2 text-gray-500 hover:bg-gray-200 rounded-full transition-colors">
               <ClipboardCopy size={16} />
             </button>
           </div>
-          <button
-            onClick={() => startSessionMutation.mutate(classroomId)}
-            disabled={startSessionMutation.isLoading}
-            className="mt-4 bg-indigo-600 text-white font-semibold py-2 px-4 rounded-lg shadow hover:bg-indigo-700 flex items-center gap-2 transition-colors disabled:bg-indigo-300"
-          >
+          <button onClick={() => startSessionMutation.mutate(classroomId)} disabled={startSessionMutation.isLoading} className="mt-4 bg-indigo-600 text-white font-semibold py-2 px-4 rounded-lg shadow hover:bg-indigo-700 flex items-center gap-2 transition-colors disabled:bg-indigo-300">
             <Video size={20} />
             {startSessionMutation.isLoading ? 'Starting...' : 'Start Live Class'}
           </button>
         </div>
-
-        {/* Classroom Navigation */}
+        {/* Navigation */}
         <nav className="bg-white p-2 rounded-lg shadow-md mb-6 flex justify-center gap-2 sm:gap-4">
-          <NavLink
-            to={`/classrooms/${classroomId}/stream`}
-            className={navLinkClass}
-            end
-          >
-            <MessageSquare size={18} /> Stream
-          </NavLink>
-          <NavLink
-            to={`/classrooms/${classroomId}/classwork`}
-            className={navLinkClass}
-          >
-            <Book size={18} /> Classwork
-          </NavLink>
-          <NavLink
-            to={`/classrooms/${classroomId}/people`}
-            className={navLinkClass}
-          >
-            <Users size={18} /> People
-          </NavLink>
+          <NavLink to={`/classrooms/${classroomId}/stream`} className={navLinkClass} end><MessageSquare size={18} /> Stream</NavLink>
+          <NavLink to={`/classrooms/${classroomId}/classwork`} className={navLinkClass}><Book size={18} /> Classwork</NavLink>
+          <NavLink to={`/classrooms/${classroomId}/people`} className={navLinkClass}><Users size={18} /> People</NavLink>
         </nav>
-
-        {/* Main Content Area for Nested Routes */}
+        {/* Content - Pass user as a prop to child components */}
         <div className="bg-white p-4 sm:p-6 rounded-lg shadow-md">
           <Routes>
-            <Route path="stream" element={<StreamView classroomId={classroomId} />} />
-            <Route path="classwork" element={<ClassworkView classroomId={classroomId} />} />
-            <Route path="assignments/:assignmentId" element={<AssignmentDetailPage classroomId={classroomId} />} />
-            <Route path="people" element={<PeopleView classroomId={classroomId} />} />
-            {/* Default route redirects to the stream */}
+            <Route path="stream" element={<StreamView classroomId={classroomId} user={user} />} />
+            <Route path="classwork" element={<ClassworkView classroomId={classroomId} user={user} />} />
+            <Route path="assignments/:assignmentId" element={<AssignmentDetailPage classroomId={classroomId} user={user} />} />
+            <Route path="people" element={<PeopleView classroomId={classroomId} user={user} />} />
             <Route path="*" element={<Navigate to={`/classrooms/${classroomId}/stream`} replace />} />
           </Routes>
         </div>

@@ -32,6 +32,7 @@ const Login = () => {
       const res = await axios.post('/auth/login', payload);
 
       loginUser(res.data.user);
+      console.log(res.data.user);
       navigate('/home');
     } catch (err) {
       console.error(err);
