@@ -291,3 +291,47 @@ export const getAssignmentById = async (req, res) => {
         res.status(500).json({ message: "Failed to fetch assignment details" });
     }
 };
+
+
+
+export async function getStudentSubmission({ classroomId, assignmentId, userId }) {
+  if (!userId || !assignmentId) {
+    throw { status: 400, message: 'Missing student or assignment ID' };
+  }
+
+  const member = await prisma.classroomMember.findFirst({
+    where: {
+      classroomId,
+      userId,
+    },
+  });
+
+  if (!member) {
+    throw { status: 403, message: 'Not a member of this classroom' };
+  }
+
+  const submission = await prisma.submission.findUnique({
+    where: {
+      assignmentId_studentId: {
+        assignmentId,
+        studentId: userId,
+      },
+    },
+    include: {
+      student: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          profileImage: true,
+        },
+      },
+    },
+  });
+
+  if (!submission) {
+    throw { status: 404, message: 'Submission not found' };
+  }
+
+  return submission;
+}

@@ -57,9 +57,7 @@ export const isProfessor = async (req, res, next) => {
             }
         });
 
-        if (classroom) {
-            return next();
-        }
+        
 
         // Also check if user has PROFESSOR role globally and is a member
         if (req.user.role === 'PROFESSOR') {
@@ -126,5 +124,31 @@ export const canManageClassroom = async (req, res, next) => {
     } catch (error) {
         console.error('Classroom management check error:', error);
         return res.status(500).json({ message: 'Server error while checking permissions.' });
+    }
+};
+
+// Middleware: Only the classroom owner (creator/professor) can proceed
+export const isClassroomOwnerOnly = async (req, res, next) => {
+    const { classroomId } = req.params;
+    const userId = req.user.id;
+
+    try {
+        const classroom = await prisma.classroom.findFirst({
+            where: {
+                id: classroomId,
+                professorId: userId
+            }
+        });
+
+        if (classroom) {
+            return next();
+        }
+
+        return res.status(403).json({
+            message: 'Only the professor who created the classroom can perform this action.'
+        });
+    } catch (error) {
+        console.error('Classroom ownership check error:', error);
+        return res.status(500).json({ message: 'Server error while checking classroom ownership.' });
     }
 };
