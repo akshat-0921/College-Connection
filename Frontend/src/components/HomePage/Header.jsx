@@ -6,8 +6,7 @@ import {
   FiUser,
   FiMessageCircle,
   FiPlus,
-  FiCompass,
-  FiHeart,
+  FiUsers
 } from "react-icons/fi";
 import CreatePost from "./CreatePost";
 import ProfileDropdown from "./ProfileDropdown";
@@ -123,17 +122,15 @@ const Header = ({ setSearchResults }) => {
 
         <div className="flex items-center gap-5 text-2xl relative">
           <FiHome className="cursor-pointer" onClick={() => navigate('/')} />
-          <FiMessageCircle className="cursor-pointer" />
+          <FiMessageCircle className="cursor-pointer" onClick={() => navigate('/chats')}/>
           <FiPlus
             onClick={() => setIsPostModalOpen(true)}
             className="cursor-pointer text-3xl"
           />
-          <FiCompass className="cursor-pointer" />
-          <FiHeart className="cursor-pointer" />
-          <FiUser className="cursor-pointer" onClick={() => navigate('/profile')} />
+          <FiUsers className="cursor-pointer" onClick={() => navigate('/class/dashboard')} />
 
           <img
-            // Use the logged-in user's actual profile image
+            // Use the logged-in user's actual profile image/class/dashboard
             src={currentUser?.profileImage || defaultAvatar}
             alt="profile"
             className="w-9 h-9 rounded-full object-cover border-2 border-gray-400 cursor-pointer"

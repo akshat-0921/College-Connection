@@ -22,80 +22,104 @@ const UserDetail = () => {
     fetchUser();
   }, [id]);
 
-  if (loading) return <div className="text-white p-10">Loading...</div>;
-  if (!user) return <div className="text-white p-10">User not found.</div>;
+  if (loading) return <div className="text-white p-10 text-center">Loading...</div>;
+  if (!user) return <div className="text-white p-10 text-center">User not found.</div>;
 
   return (
-    <div className="min-h-screen bg-[#18191A] text-white overflow-x-hidden">
-      <div className="max-w-4xl mx-auto px-4 py-10">
-        {/* User Info */}
-        <div className="flex flex-col items-center">
-          <img
-            src={user.profileImage || `https://i.pravatar.cc/150?u=${user.id}`}
-            alt="profile"
-            className="w-40 h-40 rounded-full object-cover border-4 border-blue-600 mb-4"
-          />
-          <h1 className="text-3xl font-bold mb-1">{user.name}</h1>
-          <p className="text-gray-400 mb-1">Department: {user.department}</p>
-          <p className="text-gray-400 mb-1">Role: {user.role}</p>
-          {user.scholarId && (
-            <p className="text-gray-400 mb-1">Scholar ID: {user.scholarId}</p>
-          )}
-          {user.email && <p className="text-gray-400 mb-1">Email: {user.email}</p>}
-          {user.gender && (
-            <p className="text-gray-400 mb-1">Gender: {user.gender}</p>
-          )}
-          {user.dob && (
-            <p className="text-gray-400 mb-1">
-              DOB: {new Date(user.dob).toLocaleDateString()}
-            </p>
-          )}
-          {user.job && <p className="text-gray-400 mb-4">Job: {user.job}</p>}
+    <div className="min-h-screen bg-[#0f172a] text-white px-4 py-10">
+      <div className="max-w-6xl mx-auto">
 
-          <button className="bg-blue-600 px-6 py-2 rounded-full text-white font-semibold hover:bg-blue-700 transition">
-            Message
-          </button>
+        {/* User Details Card */}
+        <div className="bg-[#1e293b] rounded-lg shadow-lg border border-gray-700 overflow-hidden mb-6">
+          <div className="h-32 bg-[#0f172a]"></div>
+          <div className="relative px-6 pb-6">
+            <div className="absolute -top-16">
+              <img
+                src={user.profileImage || `https://i.pravatar.cc/150?u=${user.id}`}
+                alt="profile"
+                className="w-28 h-28 rounded-full border-4 border-[#1e293b] shadow-lg object-cover"
+              />
+            </div>
+            <div className="pt-20">
+              <h1 className="text-[1.7rem] font-bold">{user.name}</h1>
+              <p className="text-gray-400 text-lg">{user.role || "No role specified"}</p>
+              <div className="mt-3 grid grid-cols-2 gap-y-2 text-[0.95rem] text-gray-300">
+                <p><span className="font-semibold">Department:</span> {user.department || "N/A"}</p>
+                <p><span className="font-semibold">Scholar ID:</span> {user.scholarId || "N/A"}</p>
+                <p><span className="font-semibold">Email:</span> {user.email || "your.email@example.com"}</p>
+                <p><span className="font-semibold">Gender:</span> {user.gender || "N/A"}</p>
+                {user.dob && (
+                  <p><span className="font-semibold">DOB:</span> {new Date(user.dob).toLocaleDateString()}</p>
+                )}
+                <p><span className="font-semibold">Job:</span> {user.job || "N/A"}</p>
+              </div>
+            </div>
+          </div>
         </div>
 
-        {/* Posts Section */}
-        <div className="mt-10 bg-[#242526] rounded-lg p-6">
-          <h2 className="text-2xl font-semibold mb-4">Posts</h2>
+        {/* Two Column Layout */}
+        <div className={`grid grid-cols-1 ${user.role === "PROFESSOR" ? "lg:grid-cols-3" : "lg:grid-cols-2"} gap-6`}>
 
-          {user.posts && user.posts.length > 0 ? (
-            user.posts.map((post) => (
-              <div
-                key={post.id}
-                className="mb-6 p-4 bg-[#3A3B3C] rounded-lg shadow-md"
-              >
-                <p className="text-white mb-2">{post.content}</p>
+          {/* Posts Section */}
+          <div className={`${user.role === "PROFESSOR" ? "lg:col-span-2" : "lg:col-span-2"} bg-[#1e293b] rounded-lg p-5 shadow-lg border border-gray-700`}>
+            <h2 className="text-xl font-semibold mb-4">Posts</h2>
 
-                {post.image && (
-                  <img
-                    src={post.image}
-                    alt="Post"
-                    className="w-full max-h-96 object-cover rounded mb-3"
-                  />
-                )}
+            {user.posts && user.posts.length > 0 ? (
+              user.posts.map((post) => (
+                <div
+                  key={post.id}
+                  className="mb-4 bg-[#0f172a] p-4 rounded-lg border border-gray-700 hover:border-gray-500 transition-all"
+                >
+                  <p className="text-base text-white mb-3">{post.content}</p>
 
-                <div className="flex gap-6 items-center text-gray-400 text-sm mt-2">
-                  <div className="flex items-center gap-1">
-                    <ThumbsUp size={16} />
-                    <span>{post.likes?.length || 0} Likes</span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <MessageCircle size={16} />
-                    <span>{post.comments?.length || 0} Comments</span>
-                  </div>
+                  {post.image && (
+                    <div className="flex items-center gap-4">
+                      <img
+                        src={post.image}
+                        alt="Post"
+                        className="w-3/5 max-h-40 object-cover rounded"
+                      />
+                      <div className="flex flex-col gap-4 items-start justify-center w-2/5 text-gray-400 text-sm">
+                        <div className="flex items-center gap-1 hover:text-gray-300 cursor-pointer">
+                          <ThumbsUp size={16} />
+                          <span>{post.likes?.length || 0} Likes</span>
+                        </div>
+                        <div className="flex items-center gap-1 hover:text-gray-300 cursor-pointer">
+                          <MessageCircle size={16} />
+                          <span>{post.comments?.length || 0} Comments</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  <p className="text-[12px] text-gray-500 mt-2">
+                    {new Date(post.createdAt).toLocaleString()}
+                  </p>
                 </div>
+              ))
+            ) : (
+              <p className="text-gray-400 text-base">This user has not posted anything yet.</p>
+            )}
+          </div>
 
-                <p className="text-xs text-gray-500 mt-2">
-                  Posted on {new Date(post.createdAt).toLocaleString()}
-                </p>
+          {/* Announcements Section — only for Professors */}
+          {user.role === "PROFESSOR" && (
+            <div className="bg-[#1e293b] rounded-lg p-5 shadow-lg border border-gray-700">
+              <h2 className="text-xl font-semibold mb-4">Announcements</h2>
+              <div className="space-y-4 text-sm text-gray-300">
+                <div className="bg-[#0f172a] p-3 rounded border border-gray-700">
+                  📢 Semester exams start from 10th Sept.
+                </div>
+                <div className="bg-[#0f172a] p-3 rounded border border-gray-700">
+                  🎉 Annual Fest registrations open now!
+                </div>
+                <div className="bg-[#0f172a] p-3 rounded border border-gray-700">
+                  🛑 Library will be closed on Sunday.
+                </div>
               </div>
-            ))
-          ) : (
-            <p className="text-gray-400">This user has not posted anything yet.</p>
+            </div>
           )}
+
         </div>
       </div>
     </div>

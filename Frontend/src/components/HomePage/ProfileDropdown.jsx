@@ -39,7 +39,12 @@ const ProfileDropdown = ({ onClose }) => {
         >
           <FiUser /> Profile
         </li>
-        <li className="px-4 py-2 hover:bg-[#334155] flex items-center gap-3">
+        <li className="px-4 py-2 hover:bg-[#334155] flex items-center gap-3"
+          onClick={() => {
+            navigate("/settings");
+            onClose();
+          }}
+        >
           <FiSettings /> Settings
         </li>
         <li className="px-4 py-2 hover:bg-[#334155] flex items-center gap-3">

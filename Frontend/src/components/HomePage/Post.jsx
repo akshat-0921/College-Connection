@@ -1,8 +1,15 @@
-// ...same imports
 import React, { useState, useEffect } from "react";
 import axios from "../api/axios";
 import CommentModal from "./Comment.jsx";
 import PostOptions from "./PostOptions";
+import {
+  AiFillHeart,
+  AiOutlineHeart,
+} from "react-icons/ai";
+import {
+  FiMessageCircle,
+  FiSend,
+} from "react-icons/fi";
 import { BsBookmark, BsBookmarkFill } from "react-icons/bs";
 
 const Post = ({ post, formatTimeAgo, currentUserId, refreshPosts }) => {
@@ -100,16 +107,27 @@ const Post = ({ post, formatTimeAgo, currentUserId, refreshPosts }) => {
 
   return (
     <>
-      <div className="bg-[#1e293b] rounded-lg mb-6 overflow-hidden shadow">
-        <div className="flex items-center gap-3 p-4">
+      <article className="bg-[#1e293b] rounded-lg mb-6 max-w-2xl mx-auto shadow-lg overflow-hidden border border-gray-700">
+        {/* Header */}
+        <header className="flex items-center gap-3 p-4 border-b border-gray-700">
           <img
             src={post.author?.profileImage || "https://via.placeholder.com/150"}
             alt="avatar"
-            className="w-10 h-10 rounded-full object-cover"
+            className="w-12 h-12 rounded-full object-cover border-2 border-blue-600"
           />
-          <p className="font-semibold">{post.author?.name || "Unknown"}</p>
-          <div className="ml-auto text-xl cursor-pointer relative">
-            <span onClick={() => setShowOptions((prev) => !prev)}>•••</span>
+          <div>
+            <p className="font-semibold text-white">{post.author?.name || "Unknown"}</p>
+            <p className="text-xs text-gray-400">{formatTimeAgo(post.createdAt)}</p>
+          </div>
+          <div className="ml-auto relative">
+            <button
+              aria-label="Post options"
+              onClick={() => setShowOptions((prev) => !prev)}
+              className="text-gray-400 hover:text-white focus:outline-none focus:ring-2 focus:ring-blue-600 rounded"
+              title="More options"
+            >
+              &#8230;
+            </button>
             {showOptions && (
               <PostOptions
                 postId={post.id}
@@ -118,84 +136,115 @@ const Post = ({ post, formatTimeAgo, currentUserId, refreshPosts }) => {
               />
             )}
           </div>
-        </div>
+        </header>
 
+        {/* Image */}
         {post.image && (
-          <div className="w-full h-[400px] overflow-hidden">
+          <div className="w-full h-64 bg-gray-900">
             <img
               src={post.image}
               alt="post"
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover select-none"
+              loading="lazy"
+              draggable={false}
             />
           </div>
         )}
 
-        <div className="p-4">
-          <div className="flex gap-4 text-xl mb-2">
-            <span
+        {/* Content & actions */}
+        <section className="p-4 text-gray-200">
+          <div className="flex items-center gap-6 mb-3 text-2xl">
+            <button
+              aria-label={liked ? "Unlike post" : "Like post"}
               onClick={handleLikeToggle}
-              className="cursor-pointer transition-colors duration-200"
+              className={`transition-colors duration-200 ${
+                liked ? "text-red-500" : "text-gray-400 hover:text-red-500"
+              } focus:outline-none focus:ring-2 focus:ring-red-500 rounded`}
+              title={liked ? "Unlike" : "Like"}
             >
-              {liked ? "❤️" : "🤍"}
-            </span>
-            <span
+              {liked ? <AiFillHeart /> : <AiOutlineHeart />}
+            </button>
+
+            <button
+              aria-label="Open comments"
               onClick={handleCommentClick}
-              className="cursor-pointer transition-colors duration-200"
+              className="text-gray-400 hover:text-blue-400 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-400 rounded"
+              title="Comments"
             >
-              💬
-            </span>
-            <span>📤</span>
-            <span
+              <FiMessageCircle />
+            </button>
+
+            <button
+              aria-label="Share post"
+              className="text-gray-400 cursor-default"
+              title="Share (coming soon)"
+              disabled
+            >
+              <FiSend />
+            </button>
+
+            <button
+              aria-label={saved ? "Unsave post" : "Save post"}
               onClick={handleSaveToggle}
-              className="ml-auto cursor-pointer transition-all duration-200"
+              className="ml-auto text-gray-400 hover:text-yellow-400 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-yellow-400 rounded"
+              title={saved ? "Unsave" : "Save"}
             >
-              {saved ? (
-                <BsBookmarkFill className="text-white" size={20} />
-              ) : (
-                <BsBookmark className="text-white" size={20} />
-              )}
-            </span>
+              {saved ? <BsBookmarkFill size={22} /> : <BsBookmark size={22} />}
+            </button>
           </div>
 
-          <p className="font-semibold">{likesCount} likes</p>
-          <p className="mt-1">{post.content}</p>
-          <p className="text-sm text-gray-400 mt-1">
-            {formatTimeAgo(post.createdAt)}
-          </p>
+          <p className="font-semibold mb-2">{likesCount} {likesCount === 1 ? "like" : "likes"}</p>
+
+          <p className="mb-3 whitespace-pre-line">{post.content}</p>
 
           {post.comments?.length > 0 && (
             <p
-              className="text-sm text-gray-400 mt-1 cursor-pointer hover:text-gray-300 transition"
               onClick={handleCommentClick}
+              className="text-sm text-blue-400 cursor-pointer hover:underline select-none"
+              title={`View all ${post.comments.length} comment${post.comments.length !== 1 ? "s" : ""}`}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") handleCommentClick();
+              }}
             >
-              View all ({post.comments.length}) comment
-              {post.comments.length !== 1 ? "s" : ""}
+              View all {post.comments.length} comment{post.comments.length !== 1 ? "s" : ""}
             </p>
           )}
 
-          <div className="flex items-center border-t border-gray-600 mt-3 pt-2">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleCommentSubmit();
+            }}
+            className="flex items-center border-t border-gray-700 mt-4 pt-3"
+            aria-label="Add or update comment"
+          >
             <input
+              type="text"
               value={commentText}
               onChange={(e) => setCommentText(e.target.value)}
               disabled={isSubmitting}
-              className="flex-1 bg-transparent outline-none text-sm"
-              placeholder={
-                hasCommented ? "Update your comment…" : "Add a comment…"
-              }
+              placeholder={hasCommented ? "Update your comment…" : "Add a comment…"}
+              className="flex-grow bg-[#273449] rounded-md px-3 py-2 text-gray-200 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-600 transition"
+              aria-required="true"
+              aria-invalid={commentText.trim() === ""}
             />
-
-            {commentText.trim() && (
-              <button
-                onClick={handleCommentSubmit}
-                disabled={isSubmitting}
-                className="ml-2 text-sm font-semibold text-blue-400 hover:text-blue-300 transition"
-              >
-                {hasCommented ? "UPDATE" : "POST"}
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
+            <button
+              type="submit"
+              disabled={isSubmitting || commentText.trim() === ""}
+              className={`ml-3 px-4 py-2 rounded-md font-semibold transition ${
+                commentText.trim() !== ""
+                  ? "bg-blue-600 hover:bg-blue-700 text-white"
+                  : "bg-gray-600 text-gray-400 cursor-not-allowed"
+              }`}
+              aria-label={hasCommented ? "Update comment" : "Post comment"}
+            >
+              {hasCommented ? "Update" : "Post"}
+            </button>
+          </form>
+        </section>
+      </article>
 
       {showCommentsModal && (
         <CommentModal
